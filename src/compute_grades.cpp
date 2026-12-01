@@ -5,6 +5,8 @@
 #include <iterator>
 #include <sstream>
 #include <string>
+#include <stdexcept>
+#include <vector>
 
 std::istream& operator>>(std::istream& in, Student& s) {
     std::string line;
@@ -53,6 +55,22 @@ std::istream& operator>>(std::istream& in, Gradebook& b) {
 }
 
 void Student::validate() const {
+    const auto invalid = [](int score) { return score < 0 || score > 100; };
+
+    const auto check = [&](const std::vector<int>& scores) {
+        const auto bad = std::ranges::find_if(scores, invalid);
+        if (bad != scores.end()) {
+            throw std::domain_error("Error: invalid percentage " + std::to_string(*bad));
+        }
+    };
+
+    check(quiz);
+    check(hw);
+
+    const int final_int = static_cast<int>(final_score);
+    if (invalid(final_int)) {
+        throw std::domain_error("Error: invalid percentage " + std::to_string(final_int));
+    }
 }
 
 void Student::compute_quiz_avg() {
@@ -90,6 +108,7 @@ void Gradebook::sort() {
 }
 
 void Gradebook::validate() const {
+    std::ranges::for_each(students, [](const Student& s) { s.validate(); });
 }
 
 std::ostream& operator<<(std::ostream& out, const Gradebook& b) {
