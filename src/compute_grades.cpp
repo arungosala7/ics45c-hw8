@@ -10,6 +10,7 @@
 #include <string>
 #include <stdexcept>
 #include <vector>
+#include <tuple>
 
 std::istream& operator>>(std::istream& in, Student& s) {
     std::string line;
@@ -122,11 +123,11 @@ void Student::compute_grade() {
 }
 
 std::strong_ordering Student::operator<=>(const Student& other) const {
-    return std::strong_ordering::equal;
+    return std::tie(last_name, first_name) <=> std::tie(other.last_name, other.first_name);
 }
 
 bool Student::operator==(const Student& other) const {
-    return true;
+    return std::tie(last_name, first_name) == std::tie(other.last_name, other.first_name);
 }
 
 std::ostream& operator<<(std::ostream& out, const Student& s) {
@@ -143,6 +144,7 @@ void Gradebook::compute_grades() {
 }
 
 void Gradebook::sort() {
+    std::ranges::sort(students);
 }
 
 void Gradebook::validate() const {
