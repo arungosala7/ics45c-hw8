@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iomanip>
 #include <numeric>
 #include <utility>
 #include <iostream>
@@ -129,14 +130,15 @@ std::strong_ordering Student::operator<=>(const Student& other) const {
 bool Student::operator==(const Student& other) const {
     return std::tie(last_name, first_name) == std::tie(other.last_name, other.first_name);
 }
-
 std::ostream& operator<<(std::ostream& out, const Student& s) {
-    out << s.first_name << " " << s.last_name
-        << " | hw " << s.hw_avg
-        << " | quiz " << s.quiz_avg
-        << " | final " << s.final_score
-        << " | total " << s.course_score
-        << " | " << s.course_grade << '\n';
+    out << std::left
+        << std::setw(8) << "Name:" << s.first_name << ' ' << s.last_name << '\n'
+        << std::setw(8) << "HW Ave:" << s.hw_avg << '\n'
+        << std::setw(8) << "QZ Ave:" << s.quiz_avg << '\n'
+        << std::setw(8) << "Final:" << s.final_score << '\n'
+        << std::setw(8) << "Total:" << s.course_score << '\n'
+        << std::setw(8) << "Grade:" << s.course_grade << '\n'
+        << '\n';
     return out;
 }
 void Gradebook::compute_grades() {
