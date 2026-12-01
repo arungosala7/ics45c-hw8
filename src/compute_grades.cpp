@@ -1,6 +1,9 @@
 #include "compute_grades.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <numeric>
+#include <utility>
 #include <iostream>
 #include <iterator>
 #include <sstream>
@@ -74,15 +77,48 @@ void Student::validate() const {
 }
 
 void Student::compute_quiz_avg() {
+    if (quiz.empty()) {
+        quiz_avg = 0.0;
+        return;
+    }
+    if (quiz.size() == 1) {
+        quiz_avg = quiz.front();
+        return;
+    }
+    const int total = std::accumulate(quiz.begin(), quiz.end(), 0);
+    const int lowest = std::ranges::min(quiz);
+    quiz_avg = static_cast<double>(total - lowest) / (quiz.size() - 1);
 }
 
 void Student::compute_hw_avg() {
+    if (hw.empty()) {
+        hw_avg = 0.0;
+        return;
+    }
+    const int total = std::accumulate(hw.begin(), hw.end(), 0);
+    hw_avg = static_cast<double>(total) / hw.size();
 }
 
 void Student::compute_course_score() {
+    course_score = static_cast<int>(
+        std::round(0.4 * quiz_avg + 0.3 * hw_avg + 0.3 * final_score));
 }
 
 void Student::compute_grade() {
+    compute_quiz_avg();
+    compute_hw_avg();
+    compute_course_score();
+
+    static const std::vector<std::pair<int, std::string>> bands{
+        {97, "A+"}, {93, "A"}, {90, "A-"},
+        {87, "B+"}, {83, "B"}, {80, "B-"},
+        {77, "C+"}, {73, "C"}, {70, "C-"},
+        {67, "D+"}, {63, "D"}, {60, "D-"},
+        {0, "F"}};
+
+    const auto band = std::ranges::find_if(
+        bands, [&](const auto& b) { return course_score >= b.first; });
+    course_grade = band->second;
 }
 
 std::strong_ordering Student::operator<=>(const Student& other) const {
@@ -94,14 +130,16 @@ bool Student::operator==(const Student& other) const {
 }
 
 std::ostream& operator<<(std::ostream& out, const Student& s) {
-    out << s.first_name << " | " << s.last_name
-        << " | quizzes " << s.quiz.size()
-        << " | hw " << s.hw.size()
-        << " | final " << s.final_score << '\n';
+    out << s.first_name << " " << s.last_name
+        << " | hw " << s.hw_avg
+        << " | quiz " << s.quiz_avg
+        << " | final " << s.final_score
+        << " | total " << s.course_score
+        << " | " << s.course_grade << '\n';
     return out;
 }
-
 void Gradebook::compute_grades() {
+    std::ranges::for_each(students, [](Student& s) { s.compute_grade(); });
 }
 
 void Gradebook::sort() {
